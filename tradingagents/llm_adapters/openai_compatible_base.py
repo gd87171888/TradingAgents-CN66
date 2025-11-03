@@ -375,6 +375,21 @@ OPENAI_COMPATIBLE_PROVIDERS = {
             "llama-3.1-405b": {"context_length": 128000, "supports_function_calling": True},
             "custom-model": {"context_length": 32768, "supports_function_calling": True}
         }
+    },
+    "ollama": {
+        "adapter_class": None,  # 使用ChatOllama适配器（在ollama_adapter.py中定义）
+        "base_url": "http://localhost:11434/v1",  # Ollama默认地址
+        "api_key_env": "OLLAMA_API_KEY",  # Ollama通常不需要密钥
+        "models": {
+            "deepseek-r1:7b": {"context_length": 32768, "supports_function_calling": True},
+            "deepseek-r1:8b": {"context_length": 32768, "supports_function_calling": True},
+            "deepseek-r1:14b": {"context_length": 32768, "supports_function_calling": True},
+            "deepseek-r1:32b": {"context_length": 32768, "supports_function_calling": True},
+            "qwen2.5:7b": {"context_length": 32768, "supports_function_calling": True},
+            "qwen2.5:14b": {"context_length": 32768, "supports_function_calling": True},
+            "llama3.1:8b": {"context_length": 128000, "supports_function_calling": True},
+            "smollm2:135m": {"context_length": 2048, "supports_function_calling": False}
+        }
     }
 }
 
