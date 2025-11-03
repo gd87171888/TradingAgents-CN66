@@ -9,7 +9,7 @@ from typing import Dict, Any, Tuple, List, Optional
 from langchain_openai import ChatOpenAI
 from langchain_anthropic import ChatAnthropic
 from langchain_google_genai import ChatGoogleGenerativeAI
-from tradingagents.llm_adapters import ChatDashScope, ChatDashScopeOpenAI, ChatGoogleOpenAI
+from tradingagents.llm_adapters import ChatDashScope, ChatDashScopeOpenAI, ChatGoogleOpenAI, ChatOllama
 
 from langgraph.prebuilt import ToolNode
 
@@ -110,8 +110,28 @@ class TradingAgentsGraph:
                 api_key=openrouter_api_key
             )
         elif self.config["llm_provider"] == "ollama":
-            self.deep_thinking_llm = ChatOpenAI(model=self.config["deep_think_llm"], base_url=self.config["backend_url"])
-            self.quick_thinking_llm = ChatOpenAI(model=self.config["quick_think_llm"], base_url=self.config["backend_url"])
+            # Ollama本地部署大模型 - 使用专用适配器
+            ollama_base_url = os.getenv('OLLAMA_BASE_URL', self.config.get("backend_url", "http://localhost:11434/v1"))
+            
+            logger.info(f"🦙 [Ollama] 使用Ollama本地模型")
+            logger.info(f"🦙 [Ollama] 服务器地址: {ollama_base_url}")
+            logger.info(f"🦙 [Ollama] 深度思考模型: {self.config['deep_think_llm']}")
+            logger.info(f"🦙 [Ollama] 快速思考模型: {self.config['quick_think_llm']}")
+            
+            self.deep_thinking_llm = ChatOllama(
+                model=self.config["deep_think_llm"],
+                base_url=ollama_base_url,
+                temperature=0.1,
+                max_tokens=2000
+            )
+            self.quick_thinking_llm = ChatOllama(
+                model=self.config["quick_think_llm"],
+                base_url=ollama_base_url,
+                temperature=0.1,
+                max_tokens=2000
+            )
+            
+            logger.info(f"✅ [Ollama] 本地模型配置成功，数据隐私安全，完全离线运行")
         elif self.config["llm_provider"].lower() == "anthropic":
             self.deep_thinking_llm = ChatAnthropic(model=self.config["deep_think_llm"], base_url=self.config["backend_url"])
             self.quick_thinking_llm = ChatAnthropic(model=self.config["quick_think_llm"], base_url=self.config["backend_url"])
